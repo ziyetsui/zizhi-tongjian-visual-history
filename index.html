@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资治通鉴 Visual History — 叙事知识图谱</title>
+  <meta name="description" content="把《资治通鉴》资料组织为原文、故事、人物、事件和命运线索交织的历史长卷。">
+  <meta property="og:title" content="资治通鉴 Visual History">
+  <meta property="og:description" content="1059讲，战国、秦与楚汉、西汉、新莽前夜的叙事知识图谱。">
+  <meta property="og:type" content="website">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <!-- Reading progress bar -->
+  <div id="progress-bar"></div>
+
+  <!-- App header -->
+  <header id="app-header">
+    <!-- Populated by JS -->
+    <a class="header-logo" href="#">
+      <span class="main-title">资治通鉴 Visual History</span>
+    </a>
+  </header>
+
+  <!-- App body -->
+  <div id="app-body">
+    <!-- Left: navigation rail -->
+    <nav id="left-rail" aria-label="目录导航">
+      <div class="loading-screen"><div class="loading-ring"></div></div>
+    </nav>
+
+    <!-- Center: episode spine -->
+    <main id="spine" role="main">
+      <div class="loading-screen">
+        <div class="loading-ring"></div>
+        <div>正在加载…</div>
+      </div>
+    </main>
+
+    <!-- Right: detail panel -->
+    <aside id="right-panel" class="closed" aria-label="详情面板"></aside>
+  </div>
+
+  <!-- Full reader overlay -->
+  <div id="reader-overlay" role="dialog" aria-modal="true" aria-label="全文阅读"></div>
+
+  <!-- Search overlay -->
+  <div id="search-overlay" role="search" aria-label="搜索">
+    <div class="search-box-wrap">
+      <div class="search-hint">加载中…</div>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

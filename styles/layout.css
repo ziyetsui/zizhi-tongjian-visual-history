@@ -1,0 +1,141 @@
+/* ── Reset & base ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+  background: var(--ink-900);
+  color: var(--text-primary);
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── App shell ───────────────────────────────────────────────────────────── */
+#app-header {
+  flex-shrink: 0;
+  height: 56px;
+  background: var(--ink-800);
+  border-bottom: 1px solid var(--ink-600);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  z-index: 200;
+  min-width: 0;
+}
+
+#app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ── Left rail ───────────────────────────────────────────────────────────── */
+#left-rail {
+  width: var(--rail-w);
+  flex-shrink: 0;
+  background: var(--ink-800);
+  border-right: 1px solid var(--ink-600);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--dur) var(--ease);
+}
+
+#left-rail.collapsed {
+  width: var(--rail-w-collapsed);
+}
+
+/* ── Center spine ────────────────────────────────────────────────────────── */
+#spine {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--paper);
+  scroll-behavior: smooth;
+}
+
+/* ── Right detail panel ──────────────────────────────────────────────────── */
+#right-panel {
+  width: var(--detail-w);
+  flex-shrink: 0;
+  background: var(--ink-800);
+  border-left: 1px solid var(--ink-600);
+  overflow-y: auto;
+  transition: width var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+#right-panel.closed {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ink-500); border-radius: 99px; }
+
+/* ── Reader overlay ──────────────────────────────────────────────────────── */
+#reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--paper);
+  overflow-y: auto;
+  display: none;
+}
+#reader-overlay.open { display: block; }
+
+/* ── Search overlay ──────────────────────────────────────────────────────── */
+#search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: rgba(13,11,8,0.85);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+#search-overlay.open { display: flex; }
+
+/* ── Progress bar ────────────────────────────────────────────────────────── */
+#progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+  width: 0%;
+  z-index: 1000;
+  transition: width 200ms linear;
+}
+
+/* ── Mobile ──────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  body { overflow: auto; }
+  #app-header {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  #app-body { flex-direction: column; overflow: visible; }
+  #left-rail { width: 100%; height: auto; max-height: 220px; border-right: none; border-bottom: 1px solid var(--ink-600); }
+  #left-rail.collapsed { height: 48px; max-height: 48px; width: 100%; }
+  #right-panel { width: 100%; border-left: none; border-top: 1px solid var(--ink-600); }
+  #right-panel.closed { width: 100%; height: 0; }
+  #spine { overflow-y: visible; }
+  body { height: auto; overflow: auto; }
+}

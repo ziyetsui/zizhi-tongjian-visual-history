@@ -1,0 +1,68 @@
+/* ── Design tokens ───────────────────────────────────────────────────────── */
+:root {
+  /* Ink palette — deep Chinese lacquer aesthetic */
+  --ink-900: #0d0b08;
+  --ink-800: #1a1510;
+  --ink-700: #2d2416;
+  --ink-600: #3d3220;
+  --ink-500: #5a4a2e;
+  --ink-400: #7d6a48;
+  --ink-300: #a89070;
+  --ink-200: #c8b090;
+  --ink-100: #e6d8c0;
+  --ink-50:  #f4ede0;
+  --ink-faint: rgba(168,144,112,0.35);
+
+  /* Dynasty accent colours */
+  --col-zhanguo: #8b4e3e;
+  --col-qin:     #3f4a5a;
+  --col-han:     #b23a2f;
+  --col-western-han: #b23a2f;
+  --col-xin: #6a5a8a;
+
+  /* Warm off-white paper */
+  --paper: #f5edd8;
+  --paper-dark: #ede3cc;
+
+  /* Red seal */
+  --seal: #c0392b;
+  --seal-light: rgba(192,57,43,0.12);
+
+  /* Gold accent */
+  --gold: #c8993a;
+  --gold-light: rgba(200,153,58,0.15);
+
+  /* Text */
+  --text-primary: #1a1510;
+  --text-secondary: #5a4a2e;
+  --text-faint: #a89070;
+
+  /* Layout */
+  --rail-w: 280px;
+  --rail-w-collapsed: 48px;
+  --detail-w: 380px;
+  --spine-gap: 24px;
+
+  /* Type scale */
+  --f-xs:  0.72rem;
+  --f-sm:  0.83rem;
+  --f-md:  0.95rem;
+  --f-lg:  1.1rem;
+  --f-xl:  1.3rem;
+  --f-2xl: 1.65rem;
+  --f-3xl: 2.2rem;
+
+  /* Radii */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+
+  /* Transitions */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 240ms;
+}
+
+/* ── Dynasty theming ─────────────────────────────────────────────────────── */
+[data-dynasty="zhanguo"] { --dyn-color: var(--col-zhanguo); }
+[data-dynasty="qin"]     { --dyn-color: var(--col-qin); }
+[data-dynasty="han"]     { --dyn-color: var(--col-han); }
