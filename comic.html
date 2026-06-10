@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资治通鉴 Visual History — 漫画读原文</title>
+  <meta name="description" content="用几宫格漫画阅读《资治通鉴》原文节选、人物和事件关系。">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body class="comic-body">
+  <header class="comic-topbar">
+    <a class="comic-brand" href="index.html">资治通鉴 Visual History</a>
+    <nav class="comic-topnav" aria-label="漫画导航">
+      <a href="index.html">时间线</a>
+      <a id="comic-back-link" href="index.html">返回本讲</a>
+    </nav>
+  </header>
+  <main id="comic-root">
+    <div class="loading-screen"><div class="loading-ring"></div><div>正在装订漫画分镜…</div></div>
+  </main>
+  <script type="module" src="src/comic.js"></script>
+</body>
+</html>

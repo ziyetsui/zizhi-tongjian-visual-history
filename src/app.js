@@ -8,8 +8,6 @@ import {
   renderEpisodeCard,
   renderPeriodDivider,
   renderRightPanel,
-  renderInlineReaderContent,
-  renderReaderContent,
   dynClass,
   esc,
 } from "./render.js";
@@ -216,7 +214,6 @@ function openRightPanel(epId) {
     activeEpId = null;
     updateActiveCards();
   });
-  $("#rpanel-read").addEventListener("click", () => openInlineReader(epId));
   $("#rpanel-prev")?.addEventListener("click", () => { if (prevId) openRightPanel(prevId); });
   $("#rpanel-next")?.addEventListener("click", () => { if (nextId) openRightPanel(nextId); });
 
@@ -245,38 +242,6 @@ function updateActiveCards() {
   if (activeEpId) {
     document.querySelector(`.episode-card[data-id="${activeEpId}"]`)?.classList.add("active");
     document.querySelector(`.rail-item[data-id="${activeEpId}"]`)?.classList.add("active");
-  }
-}
-
-async function openInlineReader(epId) {
-  const ep = db.episodes.find(e => e.id === epId);
-  const target = $("#inline-reader");
-  const button = $("#rpanel-read");
-  if (!ep || !target || !button) return;
-
-  if (!target.hidden && target.dataset.loaded === epId) {
-    target.hidden = true;
-    button.textContent = "在本页显示原文/全文 ↓";
-    return;
-  }
-
-  target.hidden = false;
-  target.dataset.loaded = "";
-  target.innerHTML = `<div class="inline-loading"><div class="loading-ring"></div><span>正在加载正文…</span></div>`;
-  button.disabled = true;
-  button.textContent = "正在加载…";
-
-  try {
-    const content = await loadContent(epId, db.contentManifest);
-    target.innerHTML = renderInlineReaderContent(ep, content);
-    target.dataset.loaded = epId;
-    button.textContent = "收起原文/全文 ↑";
-    target.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } catch (err) {
-    target.innerHTML = `<div class="rpanel-empty">正文加载失败：${esc(err.message)}</div>`;
-    button.textContent = "重新加载原文/全文";
-  } finally {
-    button.disabled = false;
   }
 }
 
@@ -317,7 +282,7 @@ async function openReader(epId) {
   const content = await loadContent(epId, db.contentManifest);
   const main = $("#reader-main");
   if (main) {
-    main.innerHTML = renderReaderContent(ep, content);
+    main.innerHTML = `<div class="reader-body"><h1>${esc(ep.title)}</h1><p>${esc(content || "（内容加载中…）")}</p></div>`;
   }
   overlay.scrollTop = 0;
   history.replaceState(null, "", `#${epId}`);

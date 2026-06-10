@@ -114,8 +114,7 @@ export function renderRightPanel(ep, prevId, nextId, db) {
     <div class="rpanel-section-title">主题</div>
     <div class="rpanel-chips"><span class="chip chip-theme">${esc(ep.theme)}</span></div>
     <div class="source-ref">来源：${esc(ep.sourceRef)}</div>
-    <button class="rpanel-read-btn" id="rpanel-read">在本页显示原文/全文 ↓</button>
-    <div class="inline-reader" id="inline-reader" hidden></div>
+    <a class="rpanel-read-btn" id="rpanel-read" href="comic.html?id=${encodeURIComponent(ep.id)}">漫画读原文 →</a>
     <div class="rpanel-nav">
       <button id="rpanel-prev" ${prevId ? "" : "disabled"}>← 上一讲</button>
       <button id="rpanel-next" ${nextId ? "" : "disabled"}>下一讲 →</button>
@@ -173,6 +172,172 @@ export function renderReaderContent(ep, content) {
       <hr class="reader-divider">
       <div class="reader-content">${html}</div>
     </div>`;
+}
+
+export function renderComicReader(ep, prevId, nextId, db, content) {
+  const dyn = dynClass(ep);
+  const numStr = `${ep.volumeShort || ep.volumeIdx + 1}·${String(ep.num).padStart(3, "0")}`;
+  const panels = buildComicPanels(ep, db);
+  const original = ep.original_text || firstQuoteFromContent(content) || "这一讲暂未识别到明确的《资治通鉴》原文节选。";
+  const sourceHtml = markdownToHtml(content || original);
+
+  return `<article class="comic-reader" data-dynasty="${dyn}" style="--dyn-color:${ERA_COLORS[dyn] || "#8b4e3e"}">
+    <section class="comic-hero">
+      <figure class="comic-cover">
+        <img src="assets/art/comic/hotblood-history-banner.png" alt="热血冒险漫画读史封面">
+      </figure>
+      <div class="comic-kicker">${esc(ERA_LABELS[dyn] || dyn)} · ${esc(numStr)} · ${esc(ep.theme)}</div>
+      <h1>${esc(ep.title)}</h1>
+      <p>${esc(ep.key_insight)}</p>
+      <div class="comic-style-badge">热血冒险少年漫画读法</div>
+      <div class="comic-actions">
+        <a class="comic-action" href="index.html#${encodeURIComponent(ep.id)}">← 返回时间线</a>
+        <a class="comic-action${prevId ? "" : " disabled"}" href="${prevId ? `comic.html?id=${encodeURIComponent(prevId)}` : "#"}">上一讲</a>
+        <a class="comic-action${nextId ? "" : " disabled"}" href="${nextId ? `comic.html?id=${encodeURIComponent(nextId)}` : "#"}">下一讲</a>
+      </div>
+    </section>
+
+    <section class="comic-original-strip">
+      <div class="comic-section-label">原文节选</div>
+      <blockquote>${esc(original)}</blockquote>
+      <p>先把原文放在最前面，漫画只负责把人物、局势和转折讲得更好记。</p>
+    </section>
+
+    <section class="comic-strip" aria-label="漫画分镜">
+      ${panels.map((panel, i) => renderComicPanel(panel, i)).join("")}
+    </section>
+
+    <section class="comic-notes">
+      <div>
+        <div class="comic-section-label">人物卡司</div>
+        <div class="comic-cast">${renderComicCast(ep, db)}</div>
+      </div>
+      <div>
+        <div class="comic-section-label">这一格怎么记</div>
+        <p>${esc(memoryLine(ep))}</p>
+      </div>
+    </section>
+
+    <details class="comic-source-material">
+      <summary>查看本讲正文材料</summary>
+      <div class="comic-source-content">${sourceHtml}</div>
+    </details>
+  </article>`;
+}
+
+function renderComicPanel(panel, i) {
+  const mood = panel.mood || "boom";
+  return `<article class="comic-panel mood-${esc(mood)}">
+    <div class="panel-number">${String(i + 1).padStart(2, "0")}</div>
+    <div class="panel-sfx">${esc(panel.sfx)}</div>
+    <div class="panel-stage">
+      ${panel.actors.map(actor => renderComicActor(actor)).join("")}
+    </div>
+    <div class="panel-caption">${esc(panel.caption)}</div>
+    <div class="speech-row">
+      ${panel.lines.map(line => `<p class="speech-bubble">${esc(line)}</p>`).join("")}
+    </div>
+  </article>`;
+}
+
+function renderComicActor(actor) {
+  const avatar = actor.image
+    ? `<img src="${esc(actor.image)}" alt="${esc(actor.name)}">`
+    : `<span>${esc((actor.name || "史").slice(0, 1))}</span>`;
+  return `<div class="comic-actor ${esc(actor.role || "actor")}">
+    <div class="comic-head">${avatar}</div>
+    <div class="comic-body-shape"></div>
+    <strong>${esc(actor.name)}</strong>
+  </div>`;
+}
+
+function renderComicCast(ep, db) {
+  const cast = (ep.figures || []).slice(0, 8).map(name => {
+    const fig = db?.figures?.[name];
+    return `<span class="comic-cast-chip">${esc(name)}${fig?.role ? ` · ${esc(fig.role)}` : ""}</span>`;
+  }).join("");
+  return cast || `<span class="comic-cast-chip">待补人物</span>`;
+}
+
+function buildComicPanels(ep, db) {
+  const original = ep.original_text || "原文暂缺";
+  const figures = ep.figures?.length ? ep.figures : ["史官", "围观群众"];
+  const main = actorFor(figures[0], db, "main");
+  const second = actorFor(figures[1] || "围观群众", db, "side");
+  const third = actorFor(figures[2] || "史官", db, "narrator");
+  const event = ep.events?.[0] || ep.period || "历史现场";
+  const theme = themeComic(ep.theme);
+  const shortOriginal = trimText(original, 54);
+
+  return [
+    {
+      mood: "scroll",
+      sfx: "开卷",
+      caption: "竹简一摊，信息量先把人拍醒。",
+      actors: [third],
+      lines: [`原文开场：${shortOriginal}`, "别慌，先抓关键词。"],
+    },
+    {
+      mood: "cast",
+      sfx: "出航",
+      caption: `${figures.slice(0, 3).join("、")}进入同一张历史桌。`,
+      actors: [main, second],
+      lines: [`${main.name}：这局我先发言？`, `${second.name}：先别急，名分和局势还没对齐。`],
+    },
+    {
+      mood: "chaos",
+      sfx: theme.sfx,
+      caption: theme.caption,
+      actors: [main, third],
+      lines: [`主题：${ep.theme}`, `事件线索：${trimText(event, 28)}`],
+    },
+    {
+      mood: "punch",
+      sfx: "懂了",
+      caption: "把大事压成一句能记住的话。",
+      actors: [second],
+      lines: [memoryLine(ep), "历史不是背年份，是看谁在什么局里做了什么选择。"],
+    },
+  ];
+}
+
+function actorFor(name, db, role) {
+  const fig = db?.figures?.[name];
+  return {
+    name,
+    role,
+    image: fig?.image || "",
+  };
+}
+
+function themeComic(theme = "") {
+  const map = {
+    "权力结构": { sfx: "抢椅子", caption: "权力像一把椅子，坐上去的人不一定坐得稳。" },
+    "名分与合法性": { sfx: "盖章", caption: "名分像印章，差一笔就全场尴尬。" },
+    "战争与战略": { sfx: "开打", caption: "战场不是比嗓门，是比谁先看懂地图。" },
+    "制度与改革": { sfx: "改规则", caption: "规则一改，所有人的小算盘都要重算。" },
+    "人物命运": { sfx: "命运转弯", caption: "人的命运，常常在一次选择里急转弯。" },
+    "历史观与史法": { sfx: "划重点", caption: "史书不是流水账，是作者在暗暗打灯。" },
+    "民生与财政": { sfx: "钱袋响", caption: "财政一紧，朝堂和百姓一起皱眉。" },
+    "伦理与人心": { sfx: "心里一咯噔", caption: "人心这东西，最会在关键时刻补刀。" },
+  };
+  return map[theme] || { sfx: "转折", caption: "看似一句原文，背后其实是一串因果。" };
+}
+
+function memoryLine(ep) {
+  const figure = ep.figures?.[0] || "关键人物";
+  const event = ep.events?.[0] || ep.period || "这件事";
+  return `${figure}遇到「${trimText(event, 18)}」，核心看点是${ep.theme}。`;
+}
+
+function firstQuoteFromContent(content = "") {
+  const line = content.split("\n").find(item => item.trim().startsWith(">"));
+  return line ? line.replace(/^>\s?/, "").trim() : "";
+}
+
+function trimText(text = "", max = 60) {
+  const clean = String(text).replace(/\s+/g, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
 // Simple markdown → HTML converter (headings, paragraphs)
